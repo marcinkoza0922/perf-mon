@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=perf-mon
+GenericName=System Monitor
+Comment=Process viewer and resource monitor
+Exec=perf-mon
+Icon=perf-mon
+Terminal=false
+Categories=System;Monitor;
+Keywords=process;task;cpu;memory;kill;monitor;
+StartupWMClass=perf-mon

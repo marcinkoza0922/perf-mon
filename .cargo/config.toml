@@ -1,0 +1,5 @@
+[alias]
+# `cargo t` runs the whole suite with the quiet, failures-only agent profile.
+t = "nextest run --profile agent"
+# `cargo shots` renders the UI headlessly into ./screenshots.
+shots = "run --example screenshot --"

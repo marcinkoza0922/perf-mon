@@ -1,0 +1,51 @@
+# cargo-nextest configuration. https://nexte.st/docs/configuration/
+#
+#   cargo nextest run                    # humans: progress bar, live status
+#   cargo nextest run --profile agent    # agents/CI: quiet, failures only
+#
+# The `agent` profile is tuned for LLM agents and scripts: no progress bar, no
+# per-test PASS lines, no indentation on captured output, every failure's
+# output printed once at the end (so it is not interleaved with other tests),
+# never stop at the first failure, and a JUnit report at a fixed path outside
+# target/ (which agents are asked not to open):
+#   test-results/agent/junit.xml
+
+[store]
+dir = "test-results"
+
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+fail-fast = true
+
+[profile.agent]
+# Run everything so one failure does not hide others.
+fail-fast = false
+# Only report what needs attention.
+status-level = "fail"
+final-status-level = "flaky"
+# Print captured output of failed tests once, after the run, in one block each.
+failure-output = "final"
+success-output = "never"
+# Hang protection: report a test as slow after 20s and kill it after 60s.
+slow-timeout = { period = "20s", terminate-after = 3 }
+retries = 0
+
+[profile.agent.junit]
+path = "junit.xml"
+store-success-output = false
+store-failure-output = true
+
+# GPUI UI tests open headless windows and share a global platform per process;
+# nextest already runs each test in its own process, so they can run in
+# parallel. Live system tests read /proc and spawn a child; keep them from
+# competing for the CPU with each other.
+[test-groups]
+live-system = { max-threads = 2 }
+
+[[profile.default.overrides]]
+filter = "test(/live_|signals_reach|handle_delivers/)"
+test-group = "live-system"
+
+[[profile.agent.overrides]]
+filter = "test(/live_|signals_reach|handle_delivers/)"
+test-group = "live-system"
